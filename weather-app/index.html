@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>weather-app</title>
+  </head>
+  <body class="bg-gray-700">
+    <nav class="flex items-center justify-center  w-full shadow-md bg-gray-800 h-14">
+      <h1 class="text-lg font-bold bg-gray-800 font-serif text-white">Weather App 🌦️</h1>
+    </nav>
+    <!-- Search Section -->
+    <div class="relative flex justify-center mt-6">
+      <div class="flex bg-gray-600 w-fit p-4 justify-center gap-2 rounded-xl shadow-lg">
+        <input type="text" placeholder="Search the city" class="bg-white text-black placeholder-gray-500 rounded-lg outline-none p-2 w-64 font-serif"/>
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition font-serif">Search</button>
+    </div>
+    </div>
+    <!-- data card -->
+     <div class="flex justify-center mt-6">
+        <div class="bg-gray-700 text-white p-6 rounded-2xl shadow-xl w-fit text-center">
+          <!-- city name -->
+          <h2 class="text-2xl font-bold mb-2 font-serif">kolkata</h2>
+          
+          <!-- weather Icon -->
+           <div class="text-5xl mb-2">🌤️</div>
+           <!-- Temperature -->
+            <p class="text-4xl font-bold">28°C</p>
+
+          <!-- about sky -->
+           <p class="text-blue-100 mt-1">Clear Sky</p>
+        </div>
+     </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js">
+      
+    </script>
+  </body>
+  <script>
+  const apikey = "cf047e6da6066f52cf46de54759f82ef";
+  const input = document.querySelector("input");
+  const button = document.querySelector("button");
+
+  // UI elements
+  const cityName = document.querySelector("h2");
+  const temp = document.querySelector(".text-4xl");
+  const desc = document.querySelector(".text-blue-100");
+  const icon = document.querySelector(".text-5xl");
+
+  
+
+  button.addEventListener("click",async function checkWeather() {
+    const city = input.value;//yaha pe jo humlog input me value de rhe bo store ho rha hai
+    if (!city) {
+      alert("city likh bhai");
+      return;
+    }
+    const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apikey}`;
+
+    try{
+      const response = await fetch(apiUrl);//ruk rhe hai jabtak response nhi aayega
+      const data = await response.json();//jo bhi response aya usko json me convert kiye hai  means js object me convert kiye
+      //jo yeh data hai bo object me hai smjha usase jo hai city.innerHTML me humlog lenge data.name object hai toh . se access kar rhe hai iska Api aise hi ata hai
+      cityName.innerText = data.name;
+      //same temp.innerText me humlog data.main.temp le rhe hai jisko ki roundoff kar de rhe hai
+      temp.innerText = `${Math.round(data.main.temp)+"°C"}`;
+      //waise isme jo wether hai na bo aaray hai isk apahela element le rhe hai data.weather[0].description hai means usme jo likha hai ki mausam kaisa hai bo li rhe hai desc me
+      desc.innerText = data.weather[0].description;
+      //ek weather variable banaye hai jisme ki bahi weather[0].main me hai ki sky kaisa hai usi hisab se kar rhe hai
+      const weather = data.weather[0].main.toLowerCase();
+
+      //uske hisab se hi clou lga rhe hai 
+      if (weather.includes("cloud")) icon.innerText = "☁️";
+      else if (weather.includes("rain")) icon.innerText = "🌧️";
+      else if (weather.includes("clear")) icon.innerText = "☀️";
+      else icon.innerText = "🌤️";
+      console.log(data);
+    }catch(error){
+      console.log(error);
+    }
+  })
+  
+</script>
+</html>
+
+<!-- aisa json format aa rha hai kahi na kahi usi hisab se likhe hai
+ data = {
+  name: "Kolkata",
+  main: {
+    temp: 30
+  },
+  weather: [
+    {
+      main: "Clear",
+      description: "clear sky"
+    }
+  ]
+} -->
